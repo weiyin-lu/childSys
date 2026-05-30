@@ -1,0 +1,124 @@
+@startuml business-flow-material
+
+title 场馆物资管理业务流程图
+
+|管理员|
+start
+:创建物资分类;
+note right
+  训练器材
+  防护装备
+  清洁用品
+  办公耗材
+end note
+
+:录入供应商信息;
+note right
+  名称、联系人
+  联系电话、产品范围
+  地址、备注
+end note
+
+:创建物资档案;
+note right
+  物资编号、名称
+  规格、品牌、供应商
+  库存预警值、存放位置
+end note
+
+|工作人员|
+:物资入库;
+if (入库类型?) then (采购入库)
+  :选择供应商;
+  :录入采购信息;
+  note right
+    数量、单价、总金额
+    经手人、接收人
+  end note
+elseif (捐赠入库?) then (是)
+  :录入捐赠信息;
+  note right
+    捐赠方、数量
+    备注
+  end note
+else (盘点调整)
+  :录入调整数量;
+  :录入调整原因;
+endif
+
+:更新库存数量;
+:记录入库明细;
+
+|工作人员|
+:物资出库;
+if (出库类型?) then (领用出库)
+  :选择领用人;
+  :选择领用物资;
+  :是否需要归还?;
+  if (需要归还?) then (是)
+    :标记待归还;
+    note right
+      记录领用时间
+      领用人信息
+    end note
+  else (否)
+    :直接出库;
+  endif
+elseif (损耗出库?) then (是)
+  :录入损耗原因;
+  :直接出库;
+else (课程使用)
+  :关联课程;
+  :出库登记;
+endif
+
+:更新库存数量;
+:记录出库明细;
+
+|系统|
+:检查库存预警;
+if (库存 <= 预警值?) then (是)
+  :发送库存预警通知;
+  note right
+    WebSocket实时推送
+    系统消息提醒
+  end note
+endif
+
+|工作人员|
+if (物资需要维修?) then (是)
+  :提交维修申请;
+  note right
+    损坏描述
+    维修类型(维修/报废)
+  end note
+  
+  |管理员|
+  if (审批通过?) then (是)
+    if (维修类型?) then (维修)
+      :安排维修;
+      :记录维修费用;
+      :更新维修状态;
+    else (报废)
+      :标记报废;
+      :更新库存;
+    endif
+  else (否)
+    :驳回申请;
+  endif
+endif
+
+|工作人员|
+if (领用物资需要归还?) then (是)
+  :物资归还登记;
+  if (归还状态?) then (完好)
+    :更新归还状态;
+  elseif (损坏?) then (是)
+    :登记损坏情况;
+    :转入维修流程;
+  endif
+endif
+
+stop
+
+@enduml

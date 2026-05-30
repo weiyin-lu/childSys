@@ -1,0 +1,55 @@
+@startchen
+
+left to right direction
+
+entity 物资 {
+  id <<key>>
+  material_no
+  name
+  stock
+  warning_stock
+  status
+  其他属性...
+}
+
+entity 出入库记录 {
+  id <<key>>
+  material_id <<foreign>>
+  record_type
+  business_type
+  quantity
+  price
+  total_amount
+  operator
+  receiver
+  need_return
+  return_status
+  其他属性...
+}
+
+entity 维修报废记录 {
+  id <<key>>
+  material_id <<foreign>>
+  type
+  apply_date
+  reason
+  applicant
+  repair_cost
+  repair_date
+  status
+  其他属性...
+}
+
+relationship 产生 {
+}
+
+物资 -1- 产生
+产生 -N- 出入库记录
+
+relationship 发起 {
+}
+
+物资 -1- 发起
+发起 -N- 维修报废记录
+
+@endchen

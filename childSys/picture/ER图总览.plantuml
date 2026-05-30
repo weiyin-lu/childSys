@@ -1,0 +1,120 @@
+@startchen
+
+left to right direction
+
+entity 系统用户 {
+}
+
+entity 会员 {
+}
+
+entity 家长 {
+}
+
+entity 会员状态变更记录 {
+}
+
+entity 课程分类 {
+}
+
+entity 课程 {
+}
+
+entity 排课 {
+}
+
+entity 预约 {
+}
+
+entity 课时记录 {
+}
+
+entity 物资分类 {
+}
+
+entity 供应商 {
+}
+
+entity 物资 {
+}
+
+entity 出入库记录 {
+}
+
+entity 维修报废记录 {
+}
+
+entity 课程物资 {
+}
+
+relationship 拥有 {
+}
+会员 -1- 拥有
+拥有 -N- 家长
+
+relationship 变更 {
+}
+会员 -1- 变更
+变更 -N- 会员状态变更记录
+
+relationship 操作 {
+}
+系统用户 -1- 操作
+操作 -N- 会员状态变更记录
+
+relationship 归类课程 {
+}
+课程分类 -1- 归类课程
+归类课程 -N- 课程
+
+relationship 安排 {
+}
+课程 -1- 安排
+安排 -N- 排课
+
+relationship 生成预约 {
+}
+排课 -1- 生成预约
+生成预约 -N- 预约
+
+relationship 预约关联会员 {
+}
+预约 -N- 预约关联会员
+预约关联会员 -1- 会员
+
+relationship 拥有课时 {
+}
+会员 -1- 拥有课时
+拥有课时 -N- 课时记录
+
+relationship 归类物资 {
+}
+物资分类 -1- 归类物资
+归类物资 -N- 物资
+
+relationship 供应 {
+}
+供应商 -1- 供应
+供应 -N- 物资
+
+relationship 产生 {
+}
+物资 -1- 产生
+产生 -N- 出入库记录
+
+relationship 发起 {
+}
+物资 -1- 发起
+发起 -N- 维修报废记录
+
+relationship 需要 {
+}
+课程 -1- 需要
+需要 -N- 课程物资
+
+relationship 使用 {
+}
+物资 -1- 使用
+使用 -N- 课程物资
+
+@endchen

@@ -1,0 +1,100 @@
+@startuml business-flow-hours
+
+title 课时消耗业务流程图
+
+|工作人员|
+start
+:会员购买课时;
+note right
+  选择课时套餐
+  录入支付方式
+  记录购买金额
+end note
+
+:系统计算课时;
+:记录课时明细;
+note right
+  类型：购买
+  课时数：+N
+  余额：累计
+end note
+
+:更新会员状态;
+if (当前为体验会员?) then (是)
+  :变更为正式会员;
+endif
+
+|系统|
+:会员预约课程;
+:检查课时余额;
+if (余额充足?) then (是)
+  :创建预约记录;
+  :预扣课时;
+  note right
+    状态：已预约
+    预扣课时数
+  end note
+else (否)
+  :提示余额不足;
+  :引导购买课时;
+  stop
+endif
+
+|教练|
+:课程开始;
+:打印签到表;
+
+|教练|
+if (会员到场?) then (是)
+  :签到确认;
+  :确认课时扣除;
+  note right
+    状态：已签到
+    实际消耗课时
+  end note
+  :记录课时明细;
+  note right
+    类型：消耗
+    课时数：-N
+    余额：递减
+  end note
+else (否)
+  if (会员请假?) then (是)
+    :登记请假原因;
+    :返还预扣课时;
+    note right
+      状态：请假
+      返还课时数
+    end note
+    :记录课时明细;
+    note right
+      类型：返还
+      课时数：+N
+      余额：递增
+    end note
+  else (缺席)
+    :标记缺席;
+    :课时照常扣除;
+    note right
+      状态：缺席
+      不返还课时
+    end note
+  endif
+endif
+
+|系统|
+:更新会员课时余额;
+:检查余额预警;
+if (余额 <= 预警阈值?) then (是)
+  :发送预警通知;
+  note right
+    WebSocket推送
+    系统消息
+  end note
+endif
+
+:更新统计数据;
+
+stop
+
+@enduml

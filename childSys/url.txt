@@ -1,0 +1,8 @@
+API接口
+http://localhost:8080/api/**
+接口文档
+http://localhost:8080/swagger-ui.html
+API文档(JSON)
+http://localhost:8080/v3/api-docs
+WebSocket
+ws://localhost:8080/ws/notification

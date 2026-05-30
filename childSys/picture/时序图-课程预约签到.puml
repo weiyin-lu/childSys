@@ -1,0 +1,139 @@
+@startuml sequence-course-booking
+
+title 课程预约与签到时序图
+
+actor 会员 as member
+actor 教练 as coach
+participant "前端页面" as ui
+participant "CourseBookingController" as bctrl
+participant "CourseScheduleController" as sctrl
+participant "CourseBookingService" as bsvc
+participant "CourseScheduleService" as ssvc
+participant "CourseBookingMapper" as bmapper
+participant "MemberMapper" as mmapper
+database "SQLite" as db
+
+== 课程预约 ==
+
+member -> ui : 查看课表
+ui -> sctrl : GET /api/schedules
+activate sctrl
+
+sctrl -> ssvc : listByDateRange(startDate, endDate)
+activate ssvc
+ssvc -> db : SELECT * FROM course_schedule
+db --> ssvc : scheduleList
+ssvc --> sctrl : List<ScheduleDTO>
+deactivate ssvc
+
+sctrl --> ui : Result<List<ScheduleDTO>>
+deactivate sctrl
+
+ui --> member : 显示课表
+
+member -> ui : 选择课程预约
+ui -> bctrl : POST /api/bookings
+activate bctrl
+
+bctrl -> bsvc : create(BookingDTO)
+activate bsvc
+
+bsvc -> bmapper : countByScheduleId(scheduleId)
+bmapper -> db : SELECT COUNT(*) FROM course_booking
+db --> bmapper : currentCount
+bmapper --> bsvc : currentCount
+
+alt 课程未满
+    bsvc -> mmapper : selectById(memberId)
+    mmapper -> db : SELECT * FROM member
+    db --> mmapper : member
+    mmapper --> bsvc : member
+    
+    bsvc -> bsvc : 检查课时余额
+    alt 余额充足
+        bsvc -> bmapper : insert(booking)
+        bmapper -> db : INSERT INTO course_booking
+        db --> bmapper : 成功
+        bmapper --> bsvc : booking
+        
+        bsvc -> mmapper : updateBalance(memberId, balance - consumeHours)
+        mmapper -> db : UPDATE member SET balance
+        db --> mmapper : 成功
+        mmapper --> bsvc : 成功
+        
+        bsvc --> bctrl : BookingDTO
+    else 余额不足
+        bsvc --> bctrl : 抛出异常"课时余额不足"
+    end
+else 课程已满
+    bsvc --> bctrl : 抛出异常"课程已满"
+end
+
+deactivate bsvc
+
+bctrl --> ui : Result<BookingDTO>
+deactivate bctrl
+
+ui --> member : 显示预约结果
+
+== 课程签到 ==
+
+coach -> ui : 打开签到页面
+ui -> bctrl : GET /api/bookings/schedule/{scheduleId}
+activate bctrl
+
+bctrl -> bsvc : listByScheduleId(scheduleId)
+activate bsvc
+bsvc -> bmapper : selectByScheduleId(scheduleId)
+bmapper -> db : SELECT * FROM course_booking WHERE schedule_id
+db --> bmapper : bookingList
+bmapper --> bsvc : bookingList
+bsvc --> bctrl : List<BookingDTO>
+deactivate bsvc
+
+bctrl --> ui : Result<List<BookingDTO>>
+deactivate bctrl
+
+ui --> coach : 显示预约列表
+
+coach -> ui : 签到/请假/缺席
+ui -> bctrl : PUT /api/bookings/{id}/status
+activate bctrl
+
+bctrl -> bsvc : updateStatus(bookingId, status)
+activate bsvc
+
+alt 签到
+    bsvc -> bmapper : updateStatus(bookingId, 1)
+    bmapper -> db : UPDATE course_booking SET status = 1
+    db --> bmapper : 成功
+    bmapper --> bsvc : 成功
+    note right : 课时已在预约时扣除
+else 请假
+    bsvc -> bmapper : updateStatus(bookingId, 2)
+    bmapper -> db : UPDATE course_booking SET status = 2
+    db --> bmapper : 成功
+    bmapper --> bsvc : 成功
+    
+    bsvc -> mmapper : updateBalance(memberId, balance + returnHours)
+    mmapper -> db : UPDATE member SET balance
+    db --> mmapper : 成功
+    mmapper --> bsvc : 成功
+    note right : 返还课时
+else 缺席
+    bsvc -> bmapper : updateStatus(bookingId, 3)
+    bmapper -> db : UPDATE course_booking SET status = 3
+    db --> bmapper : 成功
+    bmapper --> bsvc : 成功
+    note right : 课时不返还
+end
+
+bsvc --> bctrl : BookingDTO
+deactivate bsvc
+
+bctrl --> ui : Result<BookingDTO>
+deactivate bctrl
+
+ui --> coach : 显示操作成功
+
+@enduml

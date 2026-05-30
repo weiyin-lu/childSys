@@ -1,0 +1,33 @@
+@startuml use-case-overview
+
+title 儿童体适能中心管理系统 - 用例概览
+
+' 定义角色
+actor "管理员" as admin
+actor "教练" as coach  
+actor "工作人员" as staff
+
+' 定义系统边界
+rectangle "儿童体适能中心管理系统" {
+    rectangle "会员管理" as member_module
+    rectangle "课程运营" as course_module
+    rectangle "场馆物资" as material_module
+    rectangle "统计模块" as stat_module
+    rectangle "系统管理" as sys_module
+}
+
+' 角色与模块关系
+admin --> member_module
+admin --> course_module
+admin --> material_module
+admin --> stat_module
+admin --> sys_module
+
+coach --> course_module
+coach --> stat_module
+
+staff --> member_module
+staff --> material_module
+staff --> stat_module
+
+@enduml

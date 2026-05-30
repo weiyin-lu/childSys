@@ -1,0 +1,56 @@
+@startuml flow-signin-sheet
+
+title 签到表打印业务流程图
+
+|教练|
+start
+:选择课程排课;
+note right
+  从日历视图或列表视图
+  选择目标课程
+end note
+
+:点击打印签到表;
+
+|系统|
+:查询课程信息;
+note right
+  课程名称、时间
+  教练、教室
+end note
+
+:查询预约列表;
+note right
+  已预约会员列表
+  会员编号、姓名
+  联系电话
+end note
+
+:生成签到表PDF;
+note right
+  使用iText库
+  A4纸张格式
+  包含签到状态列
+end note
+
+:返回PDF文件流;
+
+|教练|
+:下载/打印签到表;
+
+if (是否虚拟打印?) then (是)
+  :保存为电子文档;
+  note right
+    用于存档
+    或发送给家长
+  end note
+else (否)
+  :连接打印机;
+  :打印纸质签到表;
+endif
+
+:课程开始前核对会员;
+
+stop
+
+@enduml

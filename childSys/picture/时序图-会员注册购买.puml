@@ -1,0 +1,84 @@
+@startuml sequence-member-register
+
+title 会员注册与课时购买时序图
+
+actor 用户 as user
+participant "前端页面" as ui
+participant "MemberController" as ctrl
+participant "MemberService" as svc
+participant "MemberMapper" as mapper
+participant "ParentMapper" as pmapper
+participant "CourseHourMapper" as hmapper
+database "SQLite" as db
+
+user -> ui : 填写会员信息
+activate ui
+
+ui -> ctrl : POST /api/members
+activate ctrl
+
+ctrl -> svc : add(MemberDTO)
+activate svc
+
+svc -> mapper : selectByMemberNo(memberNo)
+mapper -> db : SELECT * FROM member
+db --> mapper : null
+mapper --> svc : null
+
+svc -> svc : 生成会员编号
+svc -> mapper : insert(member)
+mapper -> db : INSERT INTO member
+db --> mapper : 成功
+mapper --> svc : member
+
+loop 每个家长信息
+    svc -> pmapper : insert(parent)
+    pmapper -> db : INSERT INTO parent
+    db --> pmapper : 成功
+    pmapper --> svc : parent
+end
+
+svc --> ctrl : MemberDTO
+deactivate svc
+
+ctrl --> ui : Result<MemberDTO>
+deactivate ctrl
+
+ui --> user : 显示创建成功
+
+== 课时购买 ==
+
+user -> ui : 选择课时套餐
+ui -> ctrl : POST /api/course-hours/purchase
+activate ctrl
+
+ctrl -> svc : purchase(CourseHourDTO)
+activate svc
+
+svc -> mapper : selectById(memberId)
+mapper -> db : SELECT * FROM member
+db --> mapper : member
+mapper --> svc : member
+
+svc -> svc : 计算课时金额
+svc -> hmapper : insert(courseHour)
+hmapper -> db : INSERT INTO course_hour
+db --> hmapper : 成功
+hmapper --> svc : courseHour
+
+svc -> mapper : updateBalance(memberId, balance)
+mapper -> db : UPDATE member SET balance
+db --> mapper : 成功
+mapper --> svc : 成功
+
+svc --> ctrl : CourseHourDTO
+deactivate svc
+
+ctrl --> ui : Result<CourseHourDTO>
+deactivate ctrl
+
+ui --> user : 显示购买成功
+
+deactivate ui
+
+@enduml

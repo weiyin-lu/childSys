@@ -1,0 +1,81 @@
+@startuml component-diagram
+
+package "前端应用 (Vue 3 + Vite)" as frontend {
+    [Pages] as pages
+    [API Layer] as api
+    [Router] as router
+    [Stores (Pinia)] as stores
+    [Utils] as utils
+    
+    pages --> api : HTTP请求
+    pages --> router : 路由导航
+    pages --> stores : 状态管理
+    api --> utils : axios实例
+    stores --> utils : auth/token
+}
+
+package "后端应用 (Spring Boot 3.1.6 + Java 21)" as backend {
+    [Controller Layer] as controller
+    [Service Layer] as service
+    [Mapper Layer] as mapper
+    [Entity/DTO] as model
+    [Config] as config
+    [Common] as common
+    [WebSocket Handler] as ws
+    
+    controller --> service : 业务委托
+    service --> mapper : 数据访问
+    service --> model : DTO转换
+    mapper --> model : 实体映射
+    config --> controller : 拦截器/AOP
+    config --> ws : 注册WebSocket
+    common --> controller : 统一响应/校验
+    common --> service : 业务异常
+    common --> config : 常量/注解
+}
+
+database "SQLite (childsys.db)" as db {
+    [会员表] as t_member
+    [家长表] as t_parent
+    [课程表] as t_course
+    [排课表] as t_schedule
+    [预约表] as t_booking
+    [课时记录表] as t_hour
+    [物资表] as t_material
+    [流转记录表] as t_stock_log
+    [系统用户表] as t_user
+    [状态日志表] as t_status_log
+}
+
+node "浏览器 (SPA)" as browser {
+    [Element Plus UI] as ui
+    [ECharts 统计图] as chart
+}
+
+' 连接关系
+browser --> frontend : vite dev 构建
+frontend -right-> backend : HTTP REST (8080)
+
+backend -down-> db : JDBC (HikariCP)
+
+controller -up-> ws : WebSocket 推送
+browser .up.> ws : 实时通知 (ws://localhost:8080)
+
+note right of controller
+  19个REST Controller
+  权限注解 @RequireLogin
+  @RequireRole
+end note
+
+note right of service
+  事务管理 @Transactional
+  业务校验 + 异常抛出
+end note
+
+note right of mapper
+  MyBatis-Plus BaseMapper
+  自定义SQL注解
+  分页插件
+end note
+
+@enduml

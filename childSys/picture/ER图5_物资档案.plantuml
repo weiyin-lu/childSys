@@ -1,0 +1,54 @@
+@startchen
+
+left to right direction
+
+entity 物资分类 {
+  id <<key>>
+  name
+  code
+  sort
+  status
+  其他属性...
+}
+
+entity 供应商 {
+  id <<key>>
+  name
+  contact_person
+  contact_phone
+  product_scope
+  address
+  status
+  其他属性...
+}
+
+entity 物资 {
+  id <<key>>
+  material_no
+  name
+  category_id <<foreign>>
+  specification
+  brand
+  supplier_id <<foreign>>
+  stock
+  warning_stock
+  unit
+  price
+  location
+  status
+  其他属性...
+}
+
+relationship 归类 {
+}
+
+物资分类 -1- 归类
+归类 -N- 物资
+
+relationship 供应 {
+}
+
+供应商 -1- 供应
+供应 -N- 物资
+
+@endchen

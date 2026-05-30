@@ -1,0 +1,42 @@
+@startuml communication-material-stock
+title 物资出入库 - UML 协作图
+
+' UML协作图：对象矩形 + 连接线上标注编号消息
+
+object "工作人员" as staff
+object "库存页面" as page
+object "库存服务" as svc
+object "SQLite数据库" as db
+
+' ==================== 物资入库 ====================
+
+staff --> page : 1: 选择物资/供应商/数量
+page --> svc : 2: POST /api/material-records/inbound
+svc --> db : 2.1: 查询物资与供应商
+svc --> svc : 2.2: 计算总金额
+svc --> db : 2.3: INSERT record
+svc --> db : 2.4: UPDATE stock (+)
+svc --> svc : 2.5: 检查库存预警
+svc --> page : 3: 返回入库成功
+page --> staff : 4: 更新库存显示
+
+' ==================== 物资出库 ====================
+
+staff --> page : 5: 选择物资/数量/用途
+page --> svc : 6: POST /api/material-records/outbound
+svc --> db : 6.1: 查询物资库存
+
+svc --> svc : 6.2: 库存充足?
+
+' 库存充足
+svc --> db : 6.3: INSERT record
+svc --> db : 6.4: UPDATE stock (-)
+svc --> svc : 6.5: 检查库存预警
+svc --> page : 7: 返回出库成功
+page --> staff : 8: 更新库存显示
+
+' 库存不足
+svc --> page : 6': 返回"库存不足"
+page --> staff : 7': 显示错误提示
+
+@enduml

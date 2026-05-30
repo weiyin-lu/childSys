@@ -1,0 +1,78 @@
+@startuml business-flow-member
+
+title 会员管理业务流程图
+
+|前台|
+start
+:录入儿童基本信息;
+note right
+  姓名、性别、出生日期
+  照片、体能基础备注
+  过敏史、特殊注意事项
+end note
+
+:录入家长信息;
+note right
+  可关联多个家长
+  姓名、关系、联系电话
+  紧急联系人标记
+end note
+
+:选择会员状态;
+if (是否为意向客户?) then (是)
+  :状态设为"意向客户";
+  :保存会员档案;
+else (否)
+  :状态设为"体验会员";
+  :保存会员档案;
+endif
+
+|工作人员|
+:会员咨询课程;
+if (是否购买课时?) then (是)
+  :选择课时套餐;
+  :选择支付方式;
+  note right
+    微信/支付宝/现金
+    银行卡/其他
+  end note
+  :记录购买信息;
+  :状态变更为"正式会员";
+  fork
+    :更新课时余额;
+  fork again
+    :记录课时明细;
+  end fork
+else (否)
+  :继续跟进;
+endif
+
+|系统|
+:定期检查课时余额;
+if (课时余额 <= 预警阈值?) then (是)
+  :发送课时不足预警;
+  note right
+    WebSocket实时通知
+    系统消息提醒
+  end note
+endif
+
+|工作人员|
+if (会员申请暂停?) then (是)
+  :登记暂停原因;
+  :状态变更为"暂停会员";
+elseif (会员申请退会?) then (是)
+  :登记退会原因;
+  :状态变更为"已退会";
+  :处理剩余课时;
+else (否)
+  :正常上课消耗课时;
+  note right
+    每次签到自动扣减
+    请假返还课时
+  end note
+endif
+
+stop
+
+@enduml

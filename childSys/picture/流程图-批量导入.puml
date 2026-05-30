@@ -1,0 +1,93 @@
+@startuml flow-import
+
+title 批量导入会员业务流程图
+
+|工作人员|
+start
+:下载导入模板;
+note right
+  Excel格式(.xlsx)
+  包含示例数据
+  必填字段说明
+end note
+
+:填写会员数据;
+note right
+  儿童基本信息
+  家长联系信息
+  会员状态
+end note
+
+:上传Excel文件;
+
+|系统|
+:接收上传文件;
+:校验文件格式;
+if (格式正确?) then (是)
+    :解析Excel数据;
+    :逐行校验数据;
+    
+    |系统|
+    fork
+        :校验必填字段;
+        note right
+          姓名、性别
+          出生日期、联系电话
+        end note
+    fork again
+        :校验数据格式;
+        note right
+          日期格式
+          手机号格式
+          年龄范围
+        end note
+    fork again
+        :校验重复数据;
+        note right
+          检查会员编号
+          检查联系电话
+        end note
+    end fork
+    
+    if (全部校验通过?) then (是)
+        :批量插入会员数据;
+        :批量插入家长数据;
+        :生成导入报告;
+        note right
+          成功数量
+          失败数量
+          失败原因列表
+        end note
+        :返回导入结果;
+    else (否)
+        :收集错误信息;
+        :生成错误报告;
+        note right
+          行号
+          错误字段
+          错误原因
+        end note
+        :返回错误报告;
+    endif
+    
+else (否)
+    :返回格式错误提示;
+endif
+
+|工作人员|
+:查看导入结果;
+if (导入成功?) then (是)
+    :查看成功导入列表;
+    :确认会员信息;
+else (否)
+    :下载错误报告;
+    :修正错误数据;
+    :重新上传;
+    note right
+      返回上传步骤
+    end note
+endif
+
+stop
+
+@enduml

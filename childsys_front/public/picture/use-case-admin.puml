@@ -1,0 +1,60 @@
+@startuml use-case-admin
+
+title 管理员用例图
+
+actor "管理员" as admin
+
+rectangle "会员管理" {
+    usecase "会员档案管理\n(增删改查)" as UC_M01
+    usecase "会员状态管理" as UC_M02
+    usecase "批量导入会员" as UC_M03
+}
+
+rectangle "课程运营" {
+    usecase "课程分类管理" as UC_C01
+    usecase "课程信息管理\n(增删改查)" as UC_C02
+    usecase "排课管理\n(增删改查、复制课表)" as UC_C03
+}
+
+rectangle "场馆物资" {
+    usecase "物资分类管理" as UC_V01
+    usecase "物资档案管理" as UC_V02
+    usecase "物资维修报废审批" as UC_V03
+    usecase "供应商管理" as UC_V04
+}
+
+rectangle "统计模块" {
+    usecase "会员统计\n(增长趋势/状态分布)" as UC_S01
+    usecase "课程统计\n(预约/签到)" as UC_S02
+    usecase "收入统计\n(趋势/来源)" as UC_S03
+    usecase "物资统计\n(库存/预警)" as UC_S04
+}
+
+rectangle "系统管理" {
+    usecase "用户登录" as UC_SYS01
+    usecase "修改密码" as UC_SYS02
+    usecase "系统用户管理\n(增删改查)" as UC_SYS03
+    usecase "数据字典查询" as UC_SYS04
+}
+
+' 关联关系
+admin --> UC_M01
+admin --> UC_M02
+admin --> UC_M03
+admin --> UC_C01
+admin --> UC_C02
+admin --> UC_C03
+admin --> UC_V01
+admin --> UC_V02
+admin --> UC_V03
+admin --> UC_V04
+admin --> UC_S01
+admin --> UC_S02
+admin --> UC_S03
+admin --> UC_S04
+admin --> UC_SYS01
+admin --> UC_SYS02
+admin --> UC_SYS03
+admin --> UC_SYS04
+
+@enduml

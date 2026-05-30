@@ -1,0 +1,46 @@
+@startchen
+
+left to right direction
+
+entity 课程 {
+  id <<key>>
+  name
+  category_id
+  hour_cost
+  max_capacity
+  status
+  其他属性...
+}
+
+entity 物资 {
+  id <<key>>
+  material_no
+  name
+  category_id
+  stock
+  status
+  其他属性...
+}
+
+entity 课程物资 {
+  id <<key>>
+  course_id <<foreign>>
+  material_id <<foreign>>
+  quantity
+  remark
+  其他属性...
+}
+
+relationship 需要 {
+}
+
+课程 -1- 需要
+需要 -N- 课程物资
+
+relationship 使用 {
+}
+
+物资 -1- 使用
+使用 -N- 课程物资
+
+@endchen

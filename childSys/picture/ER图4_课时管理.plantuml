@@ -1,0 +1,33 @@
+@startchen
+
+left to right direction
+
+entity 会员 {
+  id <<key>>
+  member_no
+  name
+  status
+  remaining_hours
+  其他属性...
+}
+
+entity 课时记录 {
+  id <<key>>
+  member_id <<foreign>>
+  record_type
+  hours
+  booking_id
+  valid_until
+  payment_method
+  amount
+  remark
+  其他属性...
+}
+
+relationship 拥有 {
+}
+
+会员 -1- 拥有
+拥有 -N- 课时记录
+
+@endchen

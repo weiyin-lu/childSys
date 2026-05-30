@@ -1,0 +1,62 @@
+@startuml use-case-staff
+
+title 工作人员用例图
+
+actor "工作人员" as staff
+
+rectangle "会员管理" {
+    usecase "会员档案管理\n(增删改查)" as UC_M01
+    usecase "家长信息管理\n(关联/维护)" as UC_M02
+    usecase "课时购买" as UC_M03
+    usecase "课时查询" as UC_M04
+    usecase "课时余额预警" as UC_M05
+}
+
+rectangle "场馆物资" {
+    usecase "入库登记\n(采购/捐赠)" as UC_V01
+    usecase "出库登记\n(领用/损耗)" as UC_V02
+    usecase "库存盘点" as UC_V03
+    usecase "库存预警查看" as UC_V04
+    usecase "物资领用归还" as UC_V05
+    usecase "物资维修申请" as UC_V06
+}
+
+rectangle "统计模块" {
+    usecase "会员统计" as UC_S01
+    usecase "物资统计" as UC_S02
+}
+
+rectangle "系统管理" {
+    usecase "用户登录" as UC_SYS01
+    usecase "修改密码" as UC_SYS02
+    usecase "数据字典查询" as UC_SYS03
+}
+
+' 关联关系
+staff --> UC_M01
+staff --> UC_M02
+staff --> UC_M03
+staff --> UC_M04
+staff --> UC_M05
+staff --> UC_V01
+staff --> UC_V02
+staff --> UC_V03
+staff --> UC_V04
+staff --> UC_V05
+staff --> UC_V06
+staff --> UC_S01
+staff --> UC_S02
+staff --> UC_SYS01
+staff --> UC_SYS02
+staff --> UC_SYS03
+
+' 用例关系
+UC_M03 ..> UC_M04 : <<include>>
+UC_V05 ..> UC_V02 : <<include>>
+
+note right of UC_M05
+  课时不足时
+  系统自动预警
+end note
+
+@enduml

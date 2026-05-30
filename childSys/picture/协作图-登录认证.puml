@@ -1,0 +1,42 @@
+@startuml communication-auth
+title 登录认证 - UML 协作图
+
+' UML协作图：对象矩形 + 连接线上标注编号消息
+
+object "用户" as user
+object "登录页面" as page
+object "后端认证服务" as backend
+object "缓存/Store" as store
+object "SQLite数据库" as db
+
+' ==================== 登录流程 ====================
+
+user --> page : 1: 输入账号密码
+page --> backend : 2: POST /api/auth/login
+backend --> db : 2.1: 查询用户信息
+db --> backend : 2.2: 返回 User
+
+backend --> backend : 2.3: 校验密码
+backend --> backend : 2.4: 生成 JWT Token
+
+backend --> page : 3: 返回 UserDTO + Token
+page --> store : 4: 保存 Token
+page --> user : 5: 登录成功
+
+' 密码错误分支
+backend --> page : 3': 返回错误
+page --> user : 4': 提示"账号或密码错误"
+
+' ==================== 后续请求认证 ====================
+
+user --> backend : 6: 发起 API 请求\n(Header 携带 Token)
+
+backend --> backend : 6.1: 校验 Token
+
+' 有效路径
+backend --> user : 7: 返回业务数据
+
+' 无效路径
+backend --> user : 6.2: 返回 401
+
+@enduml

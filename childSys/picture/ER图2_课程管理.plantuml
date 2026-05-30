@@ -1,0 +1,35 @@
+@startchen
+
+left to right direction
+
+entity 课程分类 {
+  id <<key>>
+  name
+  min_age
+  max_age
+  sort
+  其他属性...
+}
+
+entity 课程 {
+  id <<key>>
+  name
+  category_id <<foreign>>
+  description
+  cover_url
+  min_age
+  max_age
+  hour_cost
+  price
+  max_capacity
+  status
+  其他属性...
+}
+
+relationship 归类 {
+}
+
+课程分类 -1- 归类
+归类 -N- 课程
+
+@endchen

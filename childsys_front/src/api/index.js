@@ -1,0 +1,10 @@
+// API统一入口
+export { memberApi, parentApi, courseHourApi } from './member'
+export { courseApi, courseCategoryApi, courseScheduleApi, courseBookingApi, courseMaterialApi } from './course'
+export { materialApi, materialCategoryApi, materialRecordApi, materialRepairApi } from './material'
+export { supplierApi } from './supplier'
+export { userApi, authApi } from './user'
+export { statisticsApi, dashboardApi } from './statistics'
+export { fileApi } from './file'
+export { signInSheetApi } from './signInSheet'
+export { dictApi, dictUtils } from './dict'

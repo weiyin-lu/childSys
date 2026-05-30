@@ -1,0 +1,49 @@
+@startchen
+
+left to right direction
+
+entity 课程 {
+  id <<key>>
+  name
+  category_id
+  hour_cost
+  其他属性...
+}
+
+entity 排课 {
+  id <<key>>
+  course_id <<foreign>>
+  class_date
+  start_time
+  end_time
+  week_day
+  coach_name
+  classroom
+  status
+  其他属性...
+}
+
+entity 预约 {
+  id <<key>>
+  schedule_id <<foreign>>
+  member_id <<foreign>>
+  status
+  consume_hours
+  cancel_reason
+  is_waitlist
+  其他属性...
+}
+
+relationship 安排 {
+}
+
+课程 -1- 安排
+安排 -N- 排课
+
+relationship 生成 {
+}
+
+排课 -1- 生成
+生成 -N- 预约
+
+@endchen

@@ -1,0 +1,37 @@
+# === Gradle/Java ===
+childSys/.gradle/
+childSys/build/
+childSys/bin/
+
+# === Node/Vite ===
+childsys_front/node_modules/
+childsys_front/dist/
+
+# === Database ===
+childSys/childsys.db
+
+# === Uploads ===
+childSys/uploads/
+
+# === API Doc (auto-generated) ===
+childsys_front/api.json
+
+# === IDE / Editor ===
+.vscode/
+.idea/
+.qoder/
+*.sw?
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Logs ===
+*.log
+logs/
+
+# === Environment ===
+.env
+.env.*

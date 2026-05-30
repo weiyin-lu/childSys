@@ -1,0 +1,35 @@
+@startuml communication-schedule
+title 排课管理 - UML 协作图
+
+' UML协作图：对象矩形 + 连接线上标注编号消息
+
+object "管理员/教练" as admin
+object "排课页面" as page
+object "排课服务" as ssvc
+object "课程服务" as csvc
+object "SQLite数据库" as db
+
+' ==================== 新增排课 ====================
+
+admin --> page : 1: 选择课程/日期/时间段/教练
+page --> ssvc : 2: POST /api/schedules
+
+ssvc --> csvc : 2.1: 查询课程时长
+csvc --> db : 2.1.1: SELECT duration
+db --> csvc : 2.1.2: 返回
+csvc --> ssvc : 2.2: duration (分钟)
+
+ssvc --> ssvc : 2.3: 自动计算 endTime
+ssvc --> db : 2.4: 检测时间冲突
+db --> ssvc : 2.5: 无冲突
+
+' 无冲突路径
+ssvc --> db : 2.6: INSERT schedule
+ssvc --> page : 3: 返回排课成功
+page --> admin : 4: 显示课表
+
+' 冲突路径
+ssvc --> page : 3': 返回冲突提示
+page --> admin : 4': 显示"教练此时段已有排课"
+
+@enduml

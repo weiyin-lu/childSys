@@ -1,0 +1,37 @@
+@startchen
+
+left to right direction
+
+entity 会员 {
+  id <<key>>
+  member_no
+  name
+  gender
+  birth_date
+  photo_url
+  fitness_remark
+  allergy_history
+  special_notes
+  status
+  status_reason
+  remaining_hours
+  其他属性...
+}
+
+entity 家长 {
+  id <<key>>
+  member_id <<foreign>>
+  name
+  relation
+  phone
+  is_emergency
+  其他属性...
+}
+
+relationship 拥有 {
+}
+
+会员 -1- 拥有
+拥有 -N- 家长
+
+@endchen

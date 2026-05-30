@@ -1,0 +1,140 @@
+@startuml sequence-material-stock
+
+title 物资出入库时序图
+
+actor 工作人员 as staff
+participant "前端页面" as ui
+participant "MaterialRecordController" as ctrl
+participant "MaterialRecordService" as svc
+participant "MaterialMapper" as mmapper
+participant "MaterialRecordMapper" as rmapper
+participant "SupplierMapper" as smapper
+database "SQLite" as db
+
+== 物资入库 ==
+
+staff -> ui : 选择入库物资
+ui -> ctrl : POST /api/material-records/inbound
+activate ctrl
+
+ctrl -> svc : inbound(RecordDTO)
+activate svc
+
+svc -> mmapper : selectById(materialId)
+mmapper -> db : SELECT * FROM material
+db --> mmapper : material
+mmapper --> svc : material
+
+alt 采购入库
+    svc -> smapper : selectById(supplierId)
+    smapper -> db : SELECT * FROM supplier
+    db --> smapper : supplier
+    smapper --> svc : supplier
+    
+    svc -> svc : 计算总金额
+    note right
+      totalAmount = quantity * price
+    end note
+else 捐赠入库
+    svc -> svc : 设置捐赠信息
+    note right
+      price = 0
+      businessType = "捐赠入库"
+    end note
+else 盘点调整
+    svc -> svc : 设置调整信息
+    note right
+      businessType = "库存调整"
+    end note
+end
+
+svc -> rmapper : insert(record)
+rmapper -> db : INSERT INTO material_record
+db --> rmapper : 成功
+rmapper --> svc : record
+
+svc -> mmapper : updateStock(materialId, stock + quantity)
+mmapper -> db : UPDATE material SET stock
+db --> mmapper : 成功
+mmapper --> svc : 成功
+
+svc -> svc : 检查库存预警
+alt 库存 <= 预警值
+    svc -> svc : 触发预警通知
+    note right
+      WebSocket推送
+      系统消息提醒
+    end note
+end
+
+svc --> ctrl : RecordDTO
+deactivate svc
+
+ctrl --> ui : Result<RecordDTO>
+deactivate ctrl
+
+ui --> staff : 显示入库成功
+
+== 物资出库 ==
+
+staff -> ui : 选择出库物资
+ui -> ctrl : POST /api/material-records/outbound
+activate ctrl
+
+ctrl -> svc : outbound(RecordDTO)
+activate svc
+
+svc -> mmapper : selectById(materialId)
+mmapper -> db : SELECT * FROM material
+db --> mmapper : material
+mmapper --> svc : material
+
+alt 库存充足
+    alt 领用出库
+        svc -> svc : 设置领用信息
+        note right
+          businessType = "领用出库"
+          needReturn = true/false
+        end note
+    else 损耗出库
+        svc -> svc : 设置损耗信息
+        note right
+          businessType = "损耗出库"
+          needReturn = false
+        end note
+    else 课程使用
+        svc -> svc : 关联课程信息
+        note right
+          businessType = "课程使用"
+          courseId
+        end note
+    end
+    
+    svc -> rmapper : insert(record)
+    rmapper -> db : INSERT INTO material_record
+    db --> rmapper : 成功
+    rmapper --> svc : record
+    
+    svc -> mmapper : updateStock(materialId, stock - quantity)
+    mmapper -> db : UPDATE material SET stock
+    db --> mmapper : 成功
+    mmapper --> svc : 成功
+    
+    svc -> svc : 检查库存预警
+    alt 库存 <= 预警值
+        svc -> svc : 触发预警通知
+    end
+    
+    svc --> ctrl : RecordDTO
+else 库存不足
+    svc --> ctrl : 抛出异常"库存不足"
+end
+
+deactivate svc
+
+ctrl --> ui : Result<RecordDTO>
+deactivate ctrl
+
+ui --> staff : 显示出库结果
+
+@enduml

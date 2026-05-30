@@ -1,0 +1,59 @@
+@startuml deployment-diagram
+
+actor "用户" as user
+
+node "开发/部署机器 (Windows)" as host {
+    rectangle "端口 5173 (Vite Dev Server)" as vite {
+        [Vue 3 SPA] as spa
+        [静态资源] as static
+    }
+    
+    rectangle "端口 8080 (Spring Boot Tomcat)" as tomcat {
+        [Controller] as ctrl
+        [Service] as svc
+        [Mapper] as map
+        [WebSocket] as wsep
+    }
+    
+    file "childsys.db" as dbfile
+    
+    map -down-> dbfile : JDBC 连接
+    
+    note top of dbfile
+      SQLite 文件数据库
+      存储在项目根目录
+      DatabaseInitializer
+      自动建表/初始化
+    end note
+}
+
+node "浏览器 (Chrome/Edge)" as client {
+    [Vue 3 App] as app
+}
+
+' 网络连接
+user --> client : 操作
+client -right-> vite : HTTP (开发模式)\nhttp://localhost:5173
+client -right-> tomcat : REST API\nhttp://localhost:8080
+
+vite -right-> tomcat : API代理\n/api -> 8080
+
+client .up.> wsep : WebSocket\nws://localhost:8080/ws/notification
+
+note right of tomcat
+  Spring Boot 3.1.6
+  SpringDoc OpenAPI
+  Swagger UI:
+  /swagger-ui.html
+  API文档:
+  /v3/api-docs
+end note
+
+note left of vite
+  Vite 8.0.1
+  热更新 HMR
+  代理配置:
+  /api -> localhost:8080
+end note
+
+@enduml

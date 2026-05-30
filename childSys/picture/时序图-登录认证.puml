@@ -1,0 +1,106 @@
+@startuml sequence-login
+
+title 用户登录认证时序图
+
+actor 用户 as user
+participant "前端页面" as ui
+participant "AuthController" as ctrl
+participant "UserService" as svc
+participant "UserMapper" as mapper
+participant "JWTUtil" as jwt
+participant "PasswordEncoder" as encoder
+database "SQLite" as db
+
+user -> ui : 输入用户名密码
+activate ui
+
+ui -> ctrl : POST /api/auth/login
+activate ctrl
+
+ctrl -> svc : login(username, password)
+activate svc
+
+svc -> mapper : selectByUsername(username)
+mapper -> db : SELECT * FROM sys_user WHERE username
+db --> mapper : user
+mapper --> svc : user
+
+alt 用户存在
+    svc -> encoder : matches(password, user.password)
+    encoder --> svc : true/false
+    
+    alt 密码正确
+        svc -> jwt : generateToken(userId, username, role)
+        jwt --> svc : token
+        
+        svc -> mapper : updateLoginTime(userId)
+        mapper -> db : UPDATE sys_user SET last_login_time
+        db --> mapper : 成功
+        mapper --> svc : 成功
+        
+        svc --> ctrl : LoginVO(token, userInfo)
+    else 密码错误
+        svc --> ctrl : 抛出异常"密码错误"
+    end
+else 用户不存在
+    svc --> ctrl : 抛出异常"用户不存在"
+end
+
+deactivate svc
+
+alt 登录成功
+    ctrl --> ui : Result<LoginVO>
+    ui -> ui : 存储token到localStorage
+    ui --> user : 跳转到首页
+else 登录失败
+    ctrl --> ui : Result.error(message)
+    ui --> user : 显示错误信息
+end
+
+deactivate ctrl
+deactivate ui
+
+== 请求鉴权 ==
+
+user -> ui : 访问受保护资源
+activate ui
+
+ui -> ctrl : GET /api/xxx\nHeader: Authorization: Bearer token
+activate ctrl
+
+ctrl -> jwt : validateToken(token)
+activate jwt
+
+alt Token有效
+    jwt -> jwt : extractUserId(token)
+    jwt --> ctrl : userId
+    
+    ctrl -> svc : getById(userId)
+    activate svc
+    svc -> mapper : selectById(userId)
+    mapper -> db : SELECT * FROM sys_user
+    db --> mapper : user
+    mapper --> svc : user
+    svc --> ctrl : UserDTO
+    deactivate svc
+    
+    ctrl -> ctrl : 检查权限注解
+    
+    alt 有权限
+        ctrl --> ui : 正常响应数据
+    else 无权限
+        ctrl --> ui : 403 Forbidden
+    end
+else Token无效或过期
+    jwt --> ctrl : 抛出异常
+    ctrl --> ui : 401 Unauthorized
+end
+
+deactivate jwt
+deactivate ctrl
+
+ui --> user : 显示结果
+
+deactivate ui
+
+@enduml

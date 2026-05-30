@@ -1,0 +1,46 @@
+@startuml use-case-coach
+
+title 教练用例图
+
+actor "教练" as coach
+
+rectangle "课程运营" {
+    usecase "查看课表\n(日历/列表视图)" as UC_C01
+    usecase "上课签到" as UC_C02
+    usecase "请假登记" as UC_C03
+    usecase "缺席标记" as UC_C04
+    usecase "打印签到表" as UC_C05
+    usecase "查看预约列表" as UC_C06
+}
+
+rectangle "统计模块" {
+    usecase "查看课程统计" as UC_S01
+}
+
+rectangle "系统管理" {
+    usecase "用户登录" as UC_SYS01
+    usecase "修改密码" as UC_SYS02
+    usecase "数据字典查询" as UC_SYS03
+}
+
+' 关联关系
+coach --> UC_C01
+coach --> UC_C02
+coach --> UC_C03
+coach --> UC_C04
+coach --> UC_C05
+coach --> UC_C06
+coach --> UC_S01
+coach --> UC_SYS01
+coach --> UC_SYS02
+coach --> UC_SYS03
+
+' 用例关系
+UC_C02 ..> UC_C06 : <<include>>
+
+note right of UC_C05
+  支持PDF格式导出
+  可虚拟打印
+end note
+
+@enduml

@@ -1,0 +1,31 @@
+@startuml communication-member-register
+title 会员注册与课时购买 - UML 协作图
+
+' UML协作图：对象矩形 + 连接线上标注编号消息
+
+object "工作人员" as staff
+object "页面" as page
+object "会员服务" as msvc
+object "课时服务" as hsvc
+object "SQLite数据库" as db
+
+' ==================== 会员注册 ====================
+
+staff --> page : 1: 录入儿童信息\n(含家长信息)
+page --> msvc : 2: POST /api/member
+msvc --> db : 2.1: INSERT member
+msvc --> db : 2.2: INSERT parent (循环)
+msvc --> page : 3: 返回 MemberDTO
+
+' ==================== 课时购买 ====================
+
+staff --> page : 4: 选择课时套餐
+page --> hsvc : 5: POST /api/course-hour/purchase
+hsvc --> db : 5.1: 查询会员信息
+hsvc --> hsvc : 5.2: 计算总金额
+hsvc --> db : 5.3: INSERT course_hour
+hsvc --> db : 5.4: UPDATE member.remaining_hours
+hsvc --> page : 6: 返回购买成功
+page --> staff : 7: 更新剩余课时显示
+
+@enduml
