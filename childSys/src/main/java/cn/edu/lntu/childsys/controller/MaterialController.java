@@ -56,6 +56,12 @@ public class MaterialController {
         return result != null ? Result.success(result) : Result.error("物资不存在");
     }
 
+    @GetMapping("/list")
+    @Operation(summary = "查询所有物资", description = "查询所有启用的物资列表，用于下拉选择")
+    public Result<List<MaterialDTO>> list() {
+        return Result.success(materialService.listAll());
+    }
+
     @GetMapping("/page")
     @Operation(summary = "分页查询物资", description = "分页查询物资档案列表")
     public Result<PageResult<MaterialDTO>> page(

@@ -18,8 +18,10 @@ public interface MaterialService extends IService<Material> {
     
     MaterialDTO getDetail(Long id);
     
+    List<MaterialDTO> listAll();
+
     PageResult<MaterialDTO> pageQuery(String name, Long categoryId, Integer status, Long current, Long size);
-    
+
     List<MaterialDTO> listWarningStock();
     
     void delete(Long id);

@@ -46,7 +46,7 @@ public class MaterialServiceImpl extends ServiceImpl<MaterialMapper, Material> i
         if (entity == null) {
             throw new RuntimeException("物资不存在");
         }
-        BeanUtils.copyProperties(dto, entity, "id", "materialNo", "createTime", "stock");
+        BeanUtils.copyProperties(dto, entity, "id", "materialNo", "createTime");
         baseMapper.updateById(entity);
         return getDetail(entity.getId());
     }
@@ -58,6 +58,12 @@ public class MaterialServiceImpl extends ServiceImpl<MaterialMapper, Material> i
             return null;
         }
         return convertToDTO(entity);
+    }
+
+    @Override
+    public List<MaterialDTO> listAll() {
+        List<Material> list = baseMapper.selectList(null);
+        return list.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
     @Override

@@ -105,19 +105,33 @@ const handleMaterialChange = async (id) => {
   await fetchStockRecords()
 }
 
+// 前端业务类型 → 后端业务类型映射
+const businessTypeMap = {
+  'PURCHASE': 'PURCHASE_IN',
+  'DONATION': 'DONATE_IN',
+  'RETURN': 'RETURN_IN',
+  'USE': 'USE_OUT',
+  'DAMAGE': 'LOSS_OUT',
+  'REPAIR': 'REPAIR_OUT'
+}
+
 const handleStockSubmit = async () => {
   // 验证必填字段
   if (!stockForm.materialId) {
     ElMessage.warning('请选择物资')
     return
   }
-  
-  // 确保 materialId 是字符串
+
+  // 映射前端字段到后端DTO字段
   const submitData = {
-    ...stockForm,
-    materialId: String(stockForm.materialId)
+    materialId: String(stockForm.materialId),
+    quantity: stockForm.quantity,
+    recordType: stockForm.type === 'IN' ? 1 : 2,
+    businessType: businessTypeMap[stockForm.recordType] || stockForm.recordType,
+    receiver: stockForm.relatedUser,
+    remark: stockForm.remark
   }
-  
+
   if (stockForm.type === 'IN') {
     await materialRecordApi.stockIn(submitData)
   } else {
@@ -222,14 +236,14 @@ onMounted(async () => {
         <el-table-column prop="createTime" label="时间" width="160" />
         <el-table-column prop="quantity" label="数量" width="100">
           <template #default="{ row }">
-            <span :class="row.type === 'IN' ? 'text-success' : 'text-danger'">
-              {{ row.type === 'IN' ? '+' : '-' }}{{ row.quantity }}
+            <span :class="row.recordType === 1 ? 'text-success' : 'text-danger'">
+              {{ row.recordType === 1 ? '+' : '-' }}{{ row.quantity }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="type" label="类型" width="100">
+        <el-table-column prop="recordType" label="类型" width="100">
           <template #default="{ row }">
-            <el-tag v-if="row.type === 'IN'" type="success">入库</el-tag>
+            <el-tag v-if="row.recordType === 1" type="success">入库</el-tag>
             <el-tag v-else type="danger">出库</el-tag>
           </template>
         </el-table-column>

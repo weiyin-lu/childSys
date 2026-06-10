@@ -1,6 +1,9 @@
 import request from '../utils/request'
 
 export const materialApi = {
+  // 查询所有物资
+  list: () => request.get('/api/material/list'),
+
   // 分页查询
   page: (params) => request.get('/api/material/page', { params }),
   

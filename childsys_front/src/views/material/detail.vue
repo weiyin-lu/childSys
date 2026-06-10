@@ -146,14 +146,14 @@ onMounted(() => {
             <el-table-column prop="createTime" label="时间" width="160" />
             <el-table-column prop="quantity" label="数量" width="100">
               <template #default="{ row }">
-                <span :class="row.type === 'IN' ? 'text-success' : 'text-danger'">
-                  {{ row.type === 'IN' ? '+' : '-' }}{{ row.quantity }}
+                <span :class="row.recordType === 1 ? 'text-success' : 'text-danger'">
+                  {{ row.recordType === 1 ? '+' : '-' }}{{ row.quantity }}
                 </span>
               </template>
             </el-table-column>
-            <el-table-column prop="type" label="类型" width="100">
+            <el-table-column prop="recordType" label="类型" width="100">
               <template #default="{ row }">
-                <el-tag v-if="row.type === 'IN'" type="success">入库</el-tag>
+                <el-tag v-if="row.recordType === 1" type="success">入库</el-tag>
                 <el-tag v-else type="danger">出库</el-tag>
               </template>
             </el-table-column>
