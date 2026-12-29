@@ -1,3 +1,4 @@
+<p align="center"><img src="docs/mark.svg" width="88" height="88" alt="childSys"></p>
 <h1 align="center">childSys · 儿童体适能中心管理系统</h1>
 <p align="center">从会员建档、购买课时到预约签到，集中管理课程、场馆物资与运营数据。</p>
 
@@ -5,15 +6,35 @@
   <img src="https://img.shields.io/badge/Java-21-0078D4" alt="Java 21">
   <img src="https://img.shields.io/badge/Spring%20Boot-3.1.6-508326" alt="Spring Boot 3.1.6">
   <img src="https://img.shields.io/badge/Vue-3-00796b" alt="Vue 3">
+  <img src="https://img.shields.io/badge/database-SQLite-003B57" alt="SQLite">
   <a href="LICENSE"><img src="docs/license.svg" alt="MIT-NC"></a>
 </p>
 
 <p align="center">
-  <a href="#快速启动">快速启动</a> ·
+  <a href="https://github.com/weiyin-lu/childSys/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E6%BA%90%E7%A0%81-ZIP-00796b?style=for-the-badge&amp;logo=github" alt="下载 childSys 源码 ZIP"></a>
+  <a href="#快速启动"><img src="https://img.shields.io/badge/%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8-334155?style=for-the-badge" alt="快速启动"></a>
+</p>
+<p align="center">
+  <a href="AGENTS.md">开发说明</a> ·
   <a href="#功能与角色">功能与角色</a> ·
   <a href="#技术栈">技术栈</a> ·
   <a href="#许可协议">许可协议</a>
 </p>
+
+## 功能与角色
+
+| 模块 | 主要功能 |
+| --- | --- |
+| 会员管理 | 儿童档案、家长信息、课时购买与扣减、余额预警、会员状态管理 |
+| 课程运营 | 课程分类、排课、预约报名、候补名单、签到 |
+| 场馆物资 | 物资分类、出入库、库存预警、维修与报废审批、供应商管理 |
+| 数据统计 | 仪表盘、会员统计、课程统计、物资统计 |
+
+| 角色 | 职责 |
+| --- | --- |
+| 管理员 `ADMIN` | 管理所有模块和用户账号 |
+| 工作人员 `STAFF` | 管理会员和物资，查看运营数据 |
+| 教练 `COACH` | 管理课程与签到 |
 
 ## 快速启动
 
@@ -48,21 +69,6 @@ npm run dev
 ```
 
 打开[管理页面](http://localhost:5173/)，或通过 [Swagger UI](http://localhost:8080/swagger-ui.html) 查看接口文档。若前端端口已被占用，请使用 Vite 在终端中显示的地址。
-
-## 功能与角色
-
-| 模块 | 主要功能 |
-| --- | --- |
-| 会员管理 | 儿童档案、家长信息、课时购买与扣减、余额预警、会员状态管理 |
-| 课程运营 | 课程分类、排课、预约报名、候补名单、签到 |
-| 场馆物资 | 物资分类、出入库、库存预警、维修与报废审批、供应商管理 |
-| 数据统计 | 仪表盘、会员统计、课程统计、物资统计 |
-
-| 角色 | 职责 |
-| --- | --- |
-| 管理员 `ADMIN` | 管理所有模块和用户账号 |
-| 工作人员 `STAFF` | 管理会员和物资，查看运营数据 |
-| 教练 `COACH` | 管理课程与签到 |
 
 ## 技术栈
 
