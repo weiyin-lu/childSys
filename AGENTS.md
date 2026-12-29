@@ -1,6 +1,6 @@
-# CLAUDE.md
+# childSys 开发指南
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+本指南适用于整个仓库。首次启动请参考 [README](README.md#快速启动)，项目采用 [MIT-NC 非商业许可](LICENSE)。
 
 ## 项目概述
 
@@ -8,17 +8,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 常用命令
 
+以下每条命令均从仓库根目录单独执行。全栈开发时，分别在两个终端中启动后端和前端。
+
 ```bash
-# 后端 (端口 8080)
-cd childSys && ./gradlew bootRun      # 启动
-cd childSys && ./gradlew test         # 测试
+# 后端（端口 8080）
+(cd childSys && sh gradlew bootRun)    # 启动
+(cd childSys && sh gradlew test)       # 测试
 
-# 前端 (API 请求指向 localhost:8080)
-cd childsys_front && npm run dev      # 启动开发服务器
-cd childsys_front && npm run build    # 生产构建
+# 前端（API 请求指向 localhost:8080）
+npm --prefix childsys_front ci         # 安装依赖
+npm --prefix childsys_front run dev    # 启动开发服务器
+npm --prefix childsys_front run build  # 生产构建
 ```
-
-全栈开发需同时启动后端和前端。
 
 ## 技术栈
 
